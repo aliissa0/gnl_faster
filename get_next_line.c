@@ -6,7 +6,7 @@
 /*   By: aliissa <aliissa@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/21 18:13:40 by aliissa           #+#    #+#             */
-/*   Updated: 2026/11/23 17:19:34 by aliissa          ###   ########.fr       */
+/*   Updated: 2026/12/19 00:03:27 by aliissa          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,51 +19,30 @@ char	*ft_free(char *stash, char *buf)
 	return (NULL);
 }
 
-char	*ft_helpgrow(char *stash, char *app, int *length, int rea)
-{
-	char *temp;
-	int	size;
-
-	size = ft_strlen(stash) + 1;
-	if (size < *length + rea + 1)
-	{
-		while (size < *length + rea + 1)
-			size = size * 2;
-		temp = malloc(size * sizeof(char));
-		if (!temp)
-		{
-			free(stash);
-			return (NULL);
-		}
-		temp = ft_strcat(temp, stash, 0, *length);
-		free(stash);
-		stash = temp;
-	}
-	stash = ft_strcat(stash, app, *length, rea);
-	*length = *length + rea;
-	return (stash);
-}
-
 char	*ft_readline(char *stash, int fd)
 {
 	char	*temp;
 	int		rr;
 	int		l;
+	int		cap;
 
 	l = ft_strlen(stash);
 	temp = malloc((BUFFER_SIZE + 1) * sizeof(char));
 	if (!temp)
 		return (ft_free(stash, temp));
 	rr = 1;
+	cap = 0;
 	while (rr > 0)
 	{
 		rr = read(fd, temp, BUFFER_SIZE);
 		if (rr < 0)
 			return (ft_free(stash, temp));
 		temp[rr] = '\0';
-		stash = ft_helpgrow(stash, temp, &l, rr);
+		stash = ft_helpgrow(stash, &cap, &l, rr);
+		stash = ft_strcat(stash, temp, l, rr);
+		l = l + rr;
 		if (ft_containnewline(temp) != -1)
-			break ;
+			break;		
 	}
 	free(temp);
 	return (stash);
@@ -75,7 +54,7 @@ char	*ft_line(char *stash)
 	int		len;
 	int		i;
 
-	len = ft_strlen(stash);
+	len = ft_strlenn(stash);
 	line = malloc((len + 1) * sizeof(char));
 	if (!line)
 		return (NULL);
